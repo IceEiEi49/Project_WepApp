@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum AssetStatus {
+  in_use
+  damaged
+  under_repair
+  retired
+}
+
+model User {
+  id           String     @id @default(cuid())
+  username     String     @unique
+  passwordHash String     @map("password_hash")
+  fullName     String     @map("full_name")
+  role         Role       @default(USER)
+  isActive     Boolean    @default(true) @map("is_active")
+  purchases    Purchase[]
+
+  @@map("users")
+}
+
+model Purchase {
+  id           String    @id @default(cuid())
+  purchaseRef  String?   @map("purchase_ref")
+  purchaseYear Int       @map("purchase_year")
+  purchaseDate DateTime? @map("purchase_date") @db.Date
+  supplierName String?   @map("supplier_name")
+  recordedById String    @map("recorded_by")
+  recordedBy   User      @relation(fields: [recordedById], references: [id], onDelete: Restrict)
+  assets       Asset[]
+
+  @@index([purchaseYear])
+  @@map("purchases")
+}
+
+model Room {
+  id       String  @id @default(cuid())
+  roomCode String  @unique @map("room_code")
+  roomName String  @map("room_name")
+  building String?
+  floor    Int?
+  assets   Asset[]
+
+  @@map("rooms")
+}
+
+model Category {
+  id                String  @id @default(cuid())
+  categoryName      String  @unique @map("category_name")
+  reviewAfterYears  Int     @default(7) @map("review_after_years")
+  expectedLifeYears Int?    @map("expected_life_years")
+  assets            Asset[]
+
+  @@map("categories")
+}
+
+model Asset {
+  id           String      @id @default(cuid())
+  assetCode    String      @unique @map("asset_code")
+  assetName    String      @map("asset_name")
+  brand        String?
+  model        String?
+  serialNumber String?     @map("serial_number")
+  unitPrice    Decimal     @map("unit_price") @db.Decimal(12, 2)
+  status       AssetStatus @default(in_use)
+  categoryId   String      @map("category_id")
+  roomId       String      @map("room_id")
+  purchaseId   String      @map("purchase_id")
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @updatedAt @map("updated_at")
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  room     Room     @relation(fields: [roomId], references: [id], onDelete: Restrict)
+  purchase Purchase @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
+
+  @@index([categoryId])
+  @@index([roomId])
+  @@index([purchaseId])
+  @@index([status])
+  @@map("assets")
+}
