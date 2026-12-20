@@ -64,11 +64,7 @@ function Sidebar({ activePage, onNavigate }: SidebarProps) {
             <button
               key={item.label}
               type="button"
-              onClick={() => {
-                if (item.page) {
-                  onNavigate(item.page)
-                }
-              }}
+              onClick={() => onNavigate(item.page)}
               className={`flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-base transition-colors ${
                 isActive
                   ? "bg-white/15 font-medium text-white"

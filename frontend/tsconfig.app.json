@@ -10,7 +10,6 @@
     "module": "esnext",
     "types": ["vite/client"],
 
-    
     "allowArbitraryExtensions": true,
     "skipLibCheck": true,
 
